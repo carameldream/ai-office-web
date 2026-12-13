@@ -7,6 +7,6 @@
  * 두 값을 채운 뒤 커밋하면 GitHub Pages 화면이 바로 동작한다.
  */
 window.AI_OFFICE_CONFIG = {
-  GOOGLE_CLIENT_ID: "YOUR_GOOGLE_CLIENT_ID.apps.googleusercontent.com",
-  RELAY_BASE_URL: "https://YOUR-SERVICE.onrender.com",
+  GOOGLE_CLIENT_ID: "http://1069047971287-5pjttspbuvhqbf15k36gl24p2bs9nl61.apps.googleusercontent.com",
+  RELAY_BASE_URL: "https://ai-office-relay.onrender.com",
 };
