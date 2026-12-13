@@ -70,7 +70,7 @@
       cache: "no-store",
     })
       .then(function (response) {
-        if (response.status === 401) {
+        if (auth && response.status === 401) {
           signOut({ reason: "expired" });
           throw new ApiError(401, "세션이 만료됐어요. 다시 로그인해 주세요.");
         }
