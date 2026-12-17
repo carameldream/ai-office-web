@@ -503,7 +503,7 @@
   // 2턴 이후 중계문은 노란 말풍선 대신 가운데 한 줄 배지로 접어 보여준다.
   function relayBadge(item) {
     var isPickle = item.source === "pickle";
-    var speaker = isPickle ? "피클 AI" : "메타 뮤즈";
+    var speaker = item.source === "dot" ? "닷" : isPickle ? "피클 AI" : "메타 뮤즈";
     var pending = item.status !== "done";
     var badge = el("div", "relay-badge");
     badge.appendChild(el("span", "turn-pill", "회의 " + item.turn_index + "/" + item.max_turns));
@@ -513,11 +513,12 @@
 
   function replyMessage(item) {
     var isPickle = item.source === "pickle";
-    var kind = isPickle ? "pickle" : "muse";
+    var isDot = item.source === "dot";
+    var kind = isPickle || isDot ? "pickle" : "muse";
     var wrap = el("div", "msg");
-    wrap.appendChild(avatar(kind, isPickle ? "🐱" : "🎭"));
+    wrap.appendChild(avatar(kind, isDot ? "●" : isPickle ? "🐱" : "🎭"));
     var body = el("div", "msg-body");
-    body.appendChild(el("span", "msg-name", isPickle ? "피클 AI" : "메타 뮤즈"));
+    body.appendChild(el("span", "msg-name", isDot ? "닷" : isPickle ? "피클 AI" : "메타 뮤즈"));
 
     var done = item.status === "done" && item.reply;
     var bubble = el("div", "bubble " + kind + (done ? "" : " pending-bubble"));
@@ -537,9 +538,49 @@
       line.appendChild(dots(true));
       line.appendChild(el("span", "", "다음 답변을 기다려요"));
       body.appendChild(line);
+      if (isDot) {
+        var button = el("button", "", "닷 답변 작성");
+        button.type = "button";
+        button.addEventListener("click", function () { openDotReply(item); });
+        body.appendChild(button);
+      }
     }
     wrap.appendChild(body);
     return wrap;
+  }
+
+  var dotReplyItem = null;
+
+  function openDotReply(item) {
+    if (item.source !== "dot" || item.status !== "pending") return;
+    dotReplyItem = item;
+    $("#dot-reply-context").textContent = item.message;
+    $("#dot-reply-input").value = "";
+    $("#dot-reply-status").textContent = "";
+    $("#dot-reply-dialog").showModal();
+    $("#dot-reply-input").focus();
+  }
+
+  function registerDotReply() {
+    var button = $("#dot-reply-send");
+    var text = $("#dot-reply-input").value.trim();
+    if (!dotReplyItem || !text || button.disabled) return;
+    var itemId = dotReplyItem.id;
+    button.disabled = true;
+    $("#dot-reply-cancel").disabled = true;
+    $("#dot-reply-status").textContent = "등록 중…";
+    api("/api/dot-chat/reply", {method: "POST", body: {id: itemId, reply: text}})
+      .then(function (data) {
+        $("#dot-reply-dialog").close();
+        dotReplyItem = null;
+        toast(data.duplicate ? "이미 처리된 차례예요." : "닷 답변을 등록했어요.");
+        syncFeed().catch(function () {});
+      })
+      .catch(function (error) { $("#dot-reply-status").textContent = error.message; })
+      .finally(function () {
+        button.disabled = false;
+        $("#dot-reply-cancel").disabled = false;
+      });
   }
 
   function dots(small) {
@@ -595,7 +636,7 @@
     state.autoScroll = true;
     api("/api/muse-chat/send", {
       method: "POST",
-      body: { message: text, meeting_turns: turns, target: "muse" },
+      body: { message: text, meeting_turns: turns, target: turns > 1 ? "dot" : "muse" },
     })
       .then(function () {
         input.value = "";
@@ -649,7 +690,7 @@
     var placeholder = $("#room-input");
     var note = $("#room-note");
     if (isMeeting) {
-      hint.textContent = state.roomTurns + "턴 동안 메타 뮤즈와 피클 AI가 번갈아 답해요.";
+      hint.textContent = state.roomTurns + "턴 동안 메타 뮤즈와 닷이 번갈아 답해요. 닷 차례는 등록 버튼으로 이어가요.";
       placeholder.placeholder = "회의 주제를 적어 주세요. (예: 이사 준비 순서 정리)";
       note.textContent = "자동 회의 " + state.roomTurns + "턴 · 28초마다 새 대화를 불러와요";
     } else {
@@ -767,6 +808,15 @@
     });
 
     $("#office-send").addEventListener("click", sendOffice);
+    $("#dot-reply-send").addEventListener("click", registerDotReply);
+    $("#dot-reply-cancel").addEventListener("click", function () {
+      $("#dot-reply-dialog").close();
+      dotReplyItem = null;
+    });
+    $("#dot-reply-dialog").addEventListener("cancel", function (event) {
+      if ($("#dot-reply-send").disabled) event.preventDefault();
+      else dotReplyItem = null;
+    });
     $("#room-send").addEventListener("click", sendRoom);
 
     $("#office-input").addEventListener("keydown", function (event) {
@@ -808,3 +858,4 @@
     }
   });
 })();
+
