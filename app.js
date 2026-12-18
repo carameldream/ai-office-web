@@ -408,7 +408,7 @@
     var card = el("article", "office-card");
     var head = el("div", "office-card-head");
     head.appendChild(
-      el("span", "speaker-chip " + (isPickle ? "pickle" : "muse"), isPickle ? "🐱 피클 AI" : "🎭 메타 뮤즈")
+      el("span", "speaker-chip " + (isPickle ? "pickle" : "muse"), isPickle ? "🐱 이전 에이전트" : "🎭 메타 뮤즈")
     );
     head.appendChild(el("span", "", formatTime(item.created_at)));
     var done = item.status === "done" && item.reply;
@@ -503,7 +503,7 @@
   // 2턴 이후 중계문은 노란 말풍선 대신 가운데 한 줄 배지로 접어 보여준다.
   function relayBadge(item) {
     var isPickle = item.source === "pickle";
-    var speaker = item.source === "dot" ? "닷" : isPickle ? "피클 AI" : "메타 뮤즈";
+    var speaker = item.source === "dot" ? "닷" : isPickle ? "이전 에이전트" : "메타 뮤즈";
     var pending = item.status !== "done";
     var badge = el("div", "relay-badge");
     badge.appendChild(el("span", "turn-pill", "회의 " + item.turn_index + "/" + item.max_turns));
@@ -518,7 +518,7 @@
     var wrap = el("div", "msg");
     wrap.appendChild(avatar(kind, isDot ? "●" : isPickle ? "🐱" : "🎭"));
     var body = el("div", "msg-body");
-    body.appendChild(el("span", "msg-name", isDot ? "닷" : isPickle ? "피클 AI" : "메타 뮤즈"));
+    body.appendChild(el("span", "msg-name", isDot ? "닷" : isPickle ? "이전 에이전트" : "메타 뮤즈"));
 
     var done = item.status === "done" && item.reply;
     var bubble = el("div", "bubble " + kind + (done ? "" : " pending-bubble"));
@@ -762,25 +762,6 @@
     document.querySelectorAll(".tab").forEach(function (button) {
       button.addEventListener("click", function () {
         switchTab(button.getAttribute("data-tab"));
-      });
-    });
-
-    document.querySelectorAll("#target-group .pill").forEach(function (button) {
-      button.addEventListener("click", function () {
-        state.target = button.getAttribute("data-target") === "pickle" ? "pickle" : "muse";
-        document.querySelectorAll("#target-group .pill").forEach(function (other) {
-          var active = other === button;
-          other.classList.toggle("is-active", active);
-          other.setAttribute("aria-checked", active ? "true" : "false");
-        });
-        $("#office-input").placeholder =
-          state.target === "pickle"
-            ? "피클 AI에게 지시할 내용을 적어 주세요."
-            : "메타 뮤즈에게 지시할 내용을 적어 주세요.";
-        $("#office-note").textContent =
-          state.target === "pickle"
-            ? "1회 질문 · 피클이 5분 확인 주기에 답을 남겨요"
-            : "1회 질문 · 답변이 오면 이 화면에 바로 표시돼요";
       });
     });
 
