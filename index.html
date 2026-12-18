@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#111827" />
-    <title>AI 비서실 · 메타 뮤즈 × 피클 AI</title>
+    <title>AI 비서실 · 메타 뮤즈 × 닷 (시험판)</title>
     <link rel="stylesheet" href="style.css" />
     <script src="config.js"></script>
     <script src="https://accounts.google.com/gsi/client" async defer></script>
@@ -17,7 +17,7 @@
           <span class="brand-emoji" aria-hidden="true">🤖</span>
           <div>
             <h1>AI 비서실</h1>
-            <p class="brand-sub">메타 뮤즈 × 피클 AI</p>
+            <p class="brand-sub">메타 뮤즈 × 닷 (시험판)</p>
           </div>
         </div>
         <p class="lede">웹 화면 하나에 두 AI를 세우고,<br />서로 회의하게 만드는 대시보드</p>
@@ -149,6 +149,15 @@
             </div>
           </div>
         </section>
+      <dialog id="dot-reply-dialog" aria-labelledby="dot-reply-title" style="width:min(92vw,560px);padding:20px;border:1px solid #cbd5e1;border-radius:14px">
+        <h2 id="dot-reply-title">닷 답변 작성</h2>
+        <p id="dot-reply-context" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:28vh;overflow:auto"></p>
+        <label for="dot-reply-input">답변</label>
+        <textarea id="dot-reply-input" rows="6" maxlength="8000" style="display:block;width:100%;box-sizing:border-box"></textarea>
+        <p id="dot-reply-status" role="status"></p>
+        <button type="button" id="dot-reply-cancel">닫기</button>
+        <button type="button" id="dot-reply-send">닷 답변 등록</button>
+      </dialog>
       </main>
 
       <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
@@ -157,3 +166,4 @@
     <script src="app.js"></script>
   </body>
 </html>
+
