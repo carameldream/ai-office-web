@@ -421,9 +421,9 @@
     if (done) {
       card.appendChild(el("div", "office-a", item.reply));
     } else {
-      card.appendChild(el("div", "office-a pending", isDot ? "닷 답변 등록을 기다리는 중…" : "답변을 기다리는 중…"));
+      card.appendChild(el("div", "office-a pending", isDot ? "닷이 답변을 준비 중이에요…" : "답변을 기다리는 중…"));
       if (isDot && item.status === "pending") {
-        var button = el("button", "", "닷 답변 작성");
+        var button = el("button", "", "수동 답변 등록");
         button.type = "button";
         button.addEventListener("click", function () { openDotReply(item); });
         card.appendChild(button);
@@ -546,7 +546,7 @@
       line.appendChild(el("span", "", "다음 답변을 기다려요"));
       body.appendChild(line);
       if (isDot) {
-        var button = el("button", "", "닷 답변 작성");
+        var button = el("button", "", "수동 답변 등록");
         button.type = "button";
         button.addEventListener("click", function () { openDotReply(item); });
         body.appendChild(button);
@@ -704,7 +704,7 @@
     var placeholder = $("#room-input");
     var note = $("#room-note");
     if (isMeeting) {
-      hint.textContent = state.roomTurns + "턴 동안 메타 뮤즈와 닷이 번갈아 답해요. 닷 차례는 등록 버튼으로 이어가요.";
+      hint.textContent = state.roomTurns + "턴 동안 메타 뮤즈와 닷이 번갈아 답해요. 닷은 자기 차례에 자동으로 답해요.";
       placeholder.placeholder = "회의 주제를 적어 주세요. (예: 이사 준비 순서 정리)";
       note.textContent = "자동 회의 " + state.roomTurns + "턴 · 28초마다 새 대화를 불러와요";
     } else {
@@ -806,7 +806,7 @@
       state.target = this.value === "dot" ? "dot" : "muse";
       var isDot = state.target === "dot";
       $("#office-input").placeholder = isDot ? "닷에게 물어볼 내용을 적어 주세요." : "메타 뮤즈에게 지시할 내용을 적어 주세요.";
-      $("#office-note").textContent = isDot ? "1회 질문 · 닷 답변은 자동 발송되지 않으며 수동 등록이 필요해요." : "1회 질문 · 답변이 오면 이 화면에 바로 표시돼요";
+      $("#office-note").textContent = isDot ? "1회 질문 · 닷이 자동으로 답하면 이 화면에 표시돼요." : "1회 질문 · 답변이 오면 이 화면에 바로 표시돼요";
     });
     $("#office-target").value = state.target;
     $("#office-send").addEventListener("click", sendOffice);
