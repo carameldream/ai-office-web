@@ -405,10 +405,11 @@
 
   function officeCard(item) {
     var isPickle = item.source === "pickle";
+    var isDot = item.source === "dot";
     var card = el("article", "office-card");
     var head = el("div", "office-card-head");
     head.appendChild(
-      el("span", "speaker-chip " + (isPickle ? "pickle" : "muse"), isPickle ? "🐱 이전 에이전트" : "🎭 메타 뮤즈")
+      el("span", "speaker-chip " + (isPickle || isDot ? "pickle" : "muse"), isDot ? "● 닷" : isPickle ? "🐱 이전 에이전트" : "🎭 메타 뮤즈")
     );
     head.appendChild(el("span", "", formatTime(item.created_at)));
     var done = item.status === "done" && item.reply;
@@ -420,7 +421,13 @@
     if (done) {
       card.appendChild(el("div", "office-a", item.reply));
     } else {
-      card.appendChild(el("div", "office-a pending", "답변을 기다리는 중…"));
+      card.appendChild(el("div", "office-a pending", isDot ? "닷 답변 등록을 기다리는 중…" : "답변을 기다리는 중…"));
+      if (isDot && item.status === "pending") {
+        var button = el("button", "", "닷 답변 작성");
+        button.type = "button";
+        button.addEventListener("click", function () { openDotReply(item); });
+        card.appendChild(button);
+      }
     }
     return card;
   }
@@ -574,6 +581,13 @@
         $("#dot-reply-dialog").close();
         dotReplyItem = null;
         toast(data.duplicate ? "이미 처리된 차례예요." : "닷 답변을 등록했어요.");
+        if (!data.duplicate) {
+          state.officeItems = state.officeItems.map(function (item) {
+            return item.id === itemId ? Object.assign({}, item, { status: "done", reply: text }) : item;
+          });
+          renderOffice();
+        }
+        pollOffice().catch(function () {});
         syncFeed().catch(function () {});
       })
       .catch(function (error) { $("#dot-reply-status").textContent = error.message; })
@@ -788,6 +802,13 @@
       renderRoom();
     });
 
+    $("#office-target").addEventListener("change", function () {
+      state.target = this.value === "dot" ? "dot" : "muse";
+      var isDot = state.target === "dot";
+      $("#office-input").placeholder = isDot ? "닷에게 물어볼 내용을 적어 주세요." : "메타 뮤즈에게 지시할 내용을 적어 주세요.";
+      $("#office-note").textContent = isDot ? "1회 질문 · 닷 답변은 자동 발송되지 않으며 수동 등록이 필요해요." : "1회 질문 · 답변이 오면 이 화면에 바로 표시돼요";
+    });
+    $("#office-target").value = state.target;
     $("#office-send").addEventListener("click", sendOffice);
     $("#dot-reply-send").addEventListener("click", registerDotReply);
     $("#dot-reply-cancel").addEventListener("click", function () {
